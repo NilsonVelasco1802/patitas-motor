@@ -279,3 +279,20 @@ Ejemplo con A → B → C → null:
 2. Avanzo a B (anterior = A).
 3. Llego a C, que es la cola (anterior = B).
 4. Hago B.siguiente = null y cola = B.
+
+## Comparación: ListaEnlazada vs arreglo
+
+| Operación | ListaEnlazada | Arreglo | Explicación |
+|---|---|---|---|
+| Agregar al final | O(1) | O(1) | La lista usa `cola` para llegar directo al último nodo. El arreglo usa `push`, que agrega al final sin mover nada. |
+| Agregar al inicio | O(1) | O(n) | La lista solo cambia `cabeza`. El arreglo (`unshift`) debe correr todos los elementos una posición a la derecha. |
+| Acceder a la atención número k | O(n) | O(1) | La lista no tiene índices: hay que avanzar desde `cabeza` k pasos. El arreglo va directo a la posición `k`. |
+| Buscar | O(n) | O(n) | En ambas hay que revisar elemento por elemento hasta encontrar el que cumple. |
+| Eliminar la primera | O(1) | O(n) | La lista solo hace `cabeza = cabeza.siguiente`. El arreglo (`shift`) debe correr todos los elementos una posición a la izquierda. |
+
+### Conclusión
+
+- **La lista gana** cuando se inserta o elimina al inicio, porque solo se cambian referencias y no se mueve nada.
+- **El arreglo gana** cuando se accede por posición, porque calcula directo dónde está el elemento.
+- **Buscar** cuesta lo mismo en las dos.
+- Para el historial de Patitas, donde sobre todo se agregan atenciones nuevas y se recorre el historial, ambas sirven. La lista se destaca si hay muchas inserciones al inicio, como al digitalizar las atenciones antiguas.
