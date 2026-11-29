@@ -16,14 +16,9 @@ Desde la carpeta `patitas-motor`:
 # Reporte de las tres mascotas (historial, número de atenciones, costo total y última vacunación)
 node src/reporte.js
 
-# Pruebas de la lista enlazada
+# Pruebas de la lista enlazada (incluye los casos borde)
 node src/pruebas/lista.js
-
-# Pruebas de casos borde (eliminar e insertar)
-node src/pruebas/casosBorde.js
 ```
-
-(Si tus pruebas de casos borde están dentro de `lista.js`, ejecuta solo ese archivo.)
 
 ## Estructuras que contiene
 
@@ -33,7 +28,7 @@ node src/pruebas/casosBorde.js
 | `src/ListaEnlazada.js` | Clase `ListaEnlazada`: lista simplemente enlazada con `cabeza`, `cola` y `tamanio`. |
 | `src/RegistroClinico.js` | Clase `RegistroClinico`: usa un `Map` con una `ListaEnlazada` por mascota (la clave es el nombre). |
 | `src/reporte.js` | Carga los datos de ejemplo y muestra el reporte de cada mascota. |
-| `src/pruebas/` | Pruebas manuales de nodos, lista y casos borde. |
+| `src/pruebas/lista.js` | Pruebas manuales de la lista enlazada. |
 | `bitacora.md` | Dibujos, complejidades y comparación entre lista enlazada y arreglo. |
 
 ### Métodos de `ListaEnlazada`
