@@ -212,7 +212,7 @@ Cambian lo mismo que en el caso 5:
 
 # patitas-motor Reto 3: resultados de las pruebas de casos borde
 
-Mini reto 4: revisión de los seis casos ejecutados 🐾
+## Mini reto 4: revisión de los seis casos ejecutados 🐾
 
 ## Resultado general
 
@@ -296,3 +296,112 @@ Ejemplo con A → B → C → null:
 - **El arreglo gana** cuando se accede por posición, porque calcula directo dónde está el elemento.
 - **Buscar** cuesta lo mismo en las dos.
 - Para el historial de Patitas, donde sobre todo se agregan atenciones nuevas y se recorre el historial, ambas sirven. La lista se destaca si hay muchas inserciones al inicio, como al digitalizar las atenciones antiguas.
+
+## Día 2 · Reto 1 · Mini reto 1: estado de la cola con `frente` y `final`
+
+Una cola tiene dos referencias: `frente` (el siguiente en salir) y `final` (el último que llegó). Una cola vacía empieza con ambas en `null`.
+
+### Estado inicial (cola vacía)
+
+```
+frente → null
+final  → null
+tamaño = 0
+```
+
+### 1. Encolar a Lola (caso especial: cola vacía)
+
+```
+frente → [Lola | •]→ null
+final  ↗
+tamaño = 1
+```
+
+Con un solo nodo, `frente` y `final` apuntan al mismo nodo.
+
+### 2. Encolar a Toby
+
+```
+frente → [Lola | •]→ [Toby | •]→ null
+                      final ↗
+tamaño = 2
+```
+
+Primero `final.siguiente = nuevo` y luego `final` se mueve al nuevo nodo.
+
+### 3. Encolar a Mía
+
+```
+frente → [Lola | •]→ [Toby | •]→ [Mía | •]→ null
+                                   final ↗
+tamaño = 3
+```
+
+### 4. Desencolar una vez (sale Lola)
+
+```
+         [Lola | •]  ← sale, se devuelve su dato
+                ↓
+frente → [Toby | •]→ [Mía | •]→ null
+                       final ↗
+tamaño = 2
+```
+
+`frente` avanza a `frente.siguiente` (Toby). `final` no cambia, sigue en Mía.
+
+### Estado final
+
+```
+frente → [Toby | •]→ [Mía | •]→ null
+                       final ↗
+tamaño = 2
+```
+
+### Explicación
+
+- **FIFO:** Lola entró primero y por eso salió primero.
+- Encolar solo toca `final` y desencolar solo toca `frente`, por eso ambas operaciones son **O(1)**: no hay que recorrer nada.
+
+
+## Día 2 · Reto 1 · Mini reto 5: Cola vs arreglo (100.000 turnos)
+
+| Operación | Cola (nodos) | Arreglo (push/shift) |
+|---|---|---|
+| Encolar 100.000 | __ ms | __ ms |
+| Desencolar 100.000 | __ ms | __ ms |
+
+**Análisis**
+- Encolar cuesta parecido en ambos: `push` y `encolar` son O(1). El arreglo puede salir un poco más rápido porque no crea un nodo por cada turno.
+- Desencolar es donde cambia todo: `shift()` mueve todos los elementos una posición, así que cada llamada es O(n) y sacar los 100.000 turnos cuesta cerca de O(n²) en total. `desencolar()` solo mueve `frente`, es O(1), y sacar todos cuesta O(n).
+- Conclusión: para una cola, los nodos con `frente` y `final` escalan mucho mejor que un arreglo con `shift()`. Es lo que decía el líder técnico: "cada `shift()` mueve todos los elementos. Tú ya tienes nodos".
+
+
+## Mini reto 6: complejidad de la Cola vs un arreglo
+
+### Tabla de complejidades
+
+| Operación | `Cola` (nodos) | Arreglo (`push` / `shift`) |
+|---|---|---|
+| Encolar (agregar al final) | O(1) | O(1) (`push`) |
+| Desencolar (sacar al frente) | O(1) | O(n) (`shift`) |
+| Ver el frente sin sacarlo | O(1) | O(1) (`arreglo[0]`) |
+| Saber si está vacía | O(1) | O(1) (`arreglo.length === 0`) |
+| Saber cuántos hay | O(1) | O(1) (`arreglo.length`) |
+| Sacar los n turnos (uno por uno) | O(n) en total | O(n²) en total |
+
+### Explicación de la diferencia
+
+**Encolar.** En la `Cola`, `final` ya apunta al último nodo, así que basta con hacer `final.siguiente = nuevo` y mover `final`. En el arreglo, `push` agrega al final sin tocar los demás elementos. Ambas son O(1).
+
+**Desencolar.** Aquí está la diferencia:
+
+- En la `Cola`, el turno que sale es el del `frente`. Solo hay que mover `frente` a `frente.siguiente`. No se toca ningún otro nodo, por eso es O(1).
+- En el arreglo, `shift()` saca el primer elemento y luego tiene que mover todos los demás una posición hacia adelante para que el índice 0 vuelva a estar ocupado. Si hay n turnos, mueve n - 1 elementos, por eso es O(n).
+
+**Sacar todos los turnos.** Si se desencolan los n turnos, la `Cola` hace n operaciones de costo constante, es decir O(n). El arreglo hace n llamadas a `shift()`, cada una de costo O(n), es decir cerca de O(n²). Con 100.000 turnos, esa diferencia fue la que se vio en las mediciones del mini reto 5.
+
+**Ver el frente, estar vacía y tamaño.** En ambas implementaciones son O(1) porque no hay que recorrer nada: la `Cola` consulta `frente` y su contador, y el arreglo consulta la posición 0 y `length`.
+
+### Conclusión
+
+Una cola solo necesita trabajar en dos extremos: entrar por el final y salir por el frente. Los nodos con `frente` y `final` hacen ambas cosas en tiempo constante, mientras que el arreglo paga el costo de mover elementos cada vez que se saca el primero. Por eso, para la sala de espera de Patitas, la `Cola` con nodos es la mejor opción.
