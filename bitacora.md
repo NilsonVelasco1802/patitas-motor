@@ -405,3 +405,249 @@ tamaño = 2
 ### Conclusión
 
 Una cola solo necesita trabajar en dos extremos: entrar por el final y salir por el frente. Los nodos con `frente` y `final` hacen ambas cosas en tiempo constante, mientras que el arreglo paga el costo de mover elementos cada vez que se saca el primero. Por eso, para la sala de espera de Patitas, la `Cola` con nodos es la mejor opción.
+
+# Reto 6, mini reto 2: orden de atención calculado a mano 🐾
+
+## Datos de la mañana del sábado
+
+| Hora | Mascota | Tipo | Motivo |
+|---|---|---|---|
+| 8:00 | Toby | General | Control de vacunas |
+| 8:05 | Max | General | Revisión de piel |
+| 8:10 | Luna | Urgencia | Intoxicación |
+| 8:20 | Simón | General | Corte de uñas |
+| 8:25 | Kira | Urgencia | Herida en pata |
+| 8:40 | Nala | General | Desparasitación |
+| 9:00 | Rocky | Urgencia | Dificultad para respirar |
+
+## Reglas que uso
+
+- Hay un solo consultorio y cada atención dura **20 minutos**.
+- Cada vez que el consultorio queda libre, atiendo a quien **ya llegó** (`horaLlegada <= hora actual`). Si alguien llega justo a esa hora, cuenta como que ya llegó.
+- Entre los que ya llegaron: primero las urgencias; dentro de cada tipo, orden de llegada.
+- Una atención que ya empezó no se interrumpe.
+
+## Paso a paso
+
+| Hora libre | Ya llegaron y esperan | Urgencias | Generales | Se atiende | Termina |
+|---|---|---|---|---|---|
+| 8:00 | Toby | (vacía) | Toby | **Toby** | 8:20 |
+| 8:20 | Max, Luna, Simón | Luna | Max, Simón | **Luna** | 8:40 |
+| 8:40 | Max, Simón, Kira, Nala | Kira | Max, Simón, Nala | **Kira** | 9:00 |
+| 9:00 | Max, Simón, Nala, Rocky | Rocky | Max, Simón, Nala | **Rocky** | 9:20 |
+| 9:20 | Max, Simón, Nala | (vacía) | Max, Simón, Nala | **Max** | 9:40 |
+| 9:40 | Simón, Nala | (vacía) | Simón, Nala | **Simón** | 10:00 |
+| 10:00 | Nala | (vacía) | Nala | **Nala** | 10:20 |
+
+Las columnas "Urgencias" y "Generales" muestran el estado de las dos colas justo antes de llamar al siguiente.
+
+## Resultado: orden real y hora de inicio
+
+| Orden | Mascota | Tipo | Llegó | Inicia | Espera (min) |
+|---|---|---|---|---|---|
+| 1 | Toby | General | 8:00 | 8:00 | 0 |
+| 2 | Luna | Urgencia | 8:10 | 8:20 | 10 |
+| 3 | Kira | Urgencia | 8:25 | 8:40 | 15 |
+| 4 | Rocky | Urgencia | 9:00 | 9:00 | 0 |
+| 5 | Max | General | 8:05 | 9:20 | 75 |
+| 6 | Simón | General | 8:20 | 9:40 | 80 |
+| 7 | Nala | General | 8:40 | 10:00 | 80 |
+
+La espera se calcula como `hora de inicio − hora de llegada`.
+
+- Suma total: 0 + 10 + 15 + 0 + 75 + 80 + 80 = **260 min**
+- Promedio: 260 / 7 ≈ **37,1 min**
+
+## Puntos a tener en cuenta
+
+- **Toby se atiende primero** aunque no es urgencia, porque a las 8:00 era el único que había llegado. La prioridad solo decide entre quienes ya están esperando.
+- **Rocky (9:00) es el caso delicado:** llega justo cuando el consultorio queda libre. Como `9:00 <= 9:00`, ya cuenta como llegado y pasa delante de Max, Simón y Nala. La simulación debe usar `<=` y no `<`.
+- **Max espera 75 minutos** aunque llegó a las 8:05, porque las urgencias van pasando delante de él. Es una consecuencia de la política de la directora médica.
+
+# mini reto 6: verificación de la simulación 🐾
+
+## Comparación entre el cálculo manual y el programa
+
+Se ejecutó `node src/simulacion.js` y se comparó fila por fila con el cálculo a mano del mini reto 2.
+
+| Orden | Mascota | Inicio (manual) | Inicio (programa) | Espera (manual) | Espera (programa) | ¿Coincide? |
+|---|---|---|---|---|---|---|
+| 1 | Toby | 8:00 | 8:00 | 0 | 0 | ✅ |
+| 2 | Luna | 8:20 | 8:20 | 10 | 10 | ✅ |
+| 3 | Kira | 8:40 | 8:40 | 15 | 15 | ✅ |
+| 4 | Rocky | 9:00 | 9:00 | 0 | 0 | ✅ |
+| 5 | Max | 9:20 | 9:20 | 75 | 75 | ✅ |
+| 6 | Simón | 9:40 | 9:40 | 80 | 80 | ✅ |
+| 7 | Nala | 10:00 | 10:00 | 80 | 80 | ✅ |
+
+| Promedio de espera | Manual | Programa | ¿Coincide? |
+|---|---|---|---|
+| Urgencias | 25 / 3 ≈ 8,3 min | 8.3 min | ✅ |
+| Generales | 235 / 4 = 58,75 min | 58.8 min | ✅ |
+
+La diferencia entre 58,75 y 58.8 no es un error: `toFixed(1)` solo redondea al imprimir.
+
+## Resultado de la verificación
+
+El orden de atención, las horas de inicio, las esperas y los promedios del programa **coinciden con el cálculo manual**. No se encontraron errores, por lo tanto no hay síntoma, hipótesis ni corrección que documentar.
+
+## Puntos confirmados
+
+- **Caso delicado:** Rocky llega a las 9:00, justo cuando el consultorio queda libre, y se atiende antes que Max, Simón y Nala. Esto confirma que la comparación `<=` funciona como se decidió en el cálculo manual.
+- **Control de la suma:** 25 min (urgencias) + 235 min (generales) = 260 min, igual que el total del mini reto 2.
+- **Efecto de la política:** las urgencias esperan en promedio unos 8 minutos y las consultas generales casi 59. La prioridad de las urgencias se paga con la espera de las generales.
+
+## Nota de limpieza
+
+La salida mostraba dos listados seguidos ("Orden de atención del sábado" y "Reporte de la mañana del sábado"). El primero venía del bloque `// Resultado` del mini reto 3, que debía reemplazarse en el mini reto 4. Se puede borrar para dejar una sola salida; no afecta los 
+resultados.
+
+
+## Reto 7 - Mini reto 3: las acciones como objetos
+
+### Idea
+
+Para poder deshacer y rehacer, cada acción que hace el `Editor` se guarda en la pila de deshacer como un **objeto que describe qué se hizo y cómo revertirlo**. Al deshacer, esa misma acción pasa a la pila de rehacer; al rehacer, vuelve a la de deshacer.
+
+### Estructura de una acción
+
+```javascript
+{ tipo: "eliminar", mascota: "Lola", atencion: <la atención>, anterior: <la atención previa o null> }
+```
+
+| Campo | Qué guarda | Para qué sirve |
+|---|---|---|
+| `tipo` | `"agregar"` o `"eliminar"` | Dice qué se hizo y decide cómo se revierte |
+| `mascota` | El nombre de la mascota | Dice en qué historial se hizo |
+| `atencion` | La misma atención (referencia, no una copia) | Es lo que se quita o se devuelve |
+| `anterior` | La atención que estaba justo antes, o `null` si era la primera | Permite devolver una atención eliminada a su lugar |
+
+### Cómo se revierte y se rehace cada tipo
+
+| `tipo` | Deshacer | Rehacer |
+|---|---|---|
+| `"agregar"` | Quitar esa atención del historial (`eliminar` con `a === atencion`) | Volver a registrarla (queda al final, como la primera vez) |
+| `"eliminar"` | Devolverla a su posición: `agregarAlInicio` si `anterior` es `null`, o `insertarDespuesDe` si no | Quitarla otra vez |
+
+### Por qué existe `anterior`
+
+Si al deshacer un `eliminar` se usara solo `agregarAlFinal`, la atención volvería, pero en otra posición y el historial quedaría en distinto orden. Por eso, antes de eliminar, se guarda la atención que estaba justo antes. Así deshacer deja el historial exactamente como estaba.
+
+### El paso entre pilas
+
+- **Acción nueva** (`agregar` o `eliminar`): se apila en `pilaDeshacer` y `pilaRehacer` se vacía.
+- **Deshacer:** la acción sale de `pilaDeshacer`, se revierte y se apila en `pilaRehacer`.
+- **Rehacer:** la acción sale de `pilaRehacer`, se vuelve a aplicar y se apila en `pilaDeshacer`.
+- La acción viaja de una pila a otra sin modificarse.
+
+### Traza de ejemplo
+
+Se parte de Lola con `Vacunación → Control de peso`. En las pilas, el tope se escribe primero.
+
+| Paso | Historial de Lola | `pilaDeshacer` | `pilaRehacer` |
+|---|---|---|---|
+| Estado inicial | Vacunación → Control | vacía | vacía |
+| `agregar` Limpieza | Vacunación → Control → Limpieza | agregar Limpieza | vacía |
+| `eliminar` Control | Vacunación → Limpieza | eliminar Control (`anterior`: Vacunación), agregar Limpieza | vacía |
+| `deshacer()` | Vacunación → Control → Limpieza | agregar Limpieza | eliminar Control |
+| `deshacer()` | Vacunación → Control | vacía | agregar Limpieza, eliminar Control |
+| `rehacer()` | Vacunación → Control → Limpieza | agregar Limpieza | eliminar Control |
+| `agregar` Extra | Vacunación → Control → Limpieza → Extra | agregar Extra, agregar Limpieza | **vacía** |
+
+En el último paso, la acción nueva vació `pilaRehacer`: "eliminar Control" ya no se puede rehacer. Es la regla de cualquier editor.
+
+### Por qué una pila (LIFO)
+
+Siempre se quiere deshacer la **última** acción hecha, y la pila entrega justo esa: lo último que entra es lo primero que sale. Lo mismo pasa con `pilaRehacer`: se rehace primero lo último que se deshizo.
+
+### Complejidades
+
+| Operación | Costo | Motivo |
+|---|---|---|
+| Apilar o desapilar una acción | O(1) | Solo se toca el tope |
+| Vaciar `pilaRehacer` (`new Pila()`) | O(1) | Se reemplaza la pila; los nodos viejos se descartan |
+| `agregar` | O(1) | `agregarAlFinal` es O(1) |
+| `eliminar`, `deshacer`, `rehacer` | O(n) | Pueden recorrer el historial para buscar la atención |
+
+## Reto 7 - Mini reto 5: prueba de la secuencia con las dos pilas
+
+### Qué se probó
+
+Se ejecutó la secuencia pedida sobre un `Editor` nuevo, usando la mascota Lola y tres atenciones A, B y C:
+
+`agregar A, agregar B, eliminar A, deshacer, deshacer, rehacer, agregar C, rehacer`
+
+La prueba está en `src/pruebas/editor.js` y se ejecuta con `node src/pruebas/editor.js`. Después de cada paso imprime el historial de Lola y el contenido de las dos pilas, y verifica con ✅/❌ que coincida con lo esperado. Como `Pila` no tiene un método para listar su contenido, la prueba recorre los nodos desde `tope` con un `while`.
+
+### Estado después de cada paso
+
+En las pilas, el tope se escribe primero.
+
+| Paso | Historial de Lola | `pilaDeshacer` | `pilaRehacer` |
+|---|---|---|---|
+| Inicio | vacío | vacía | vacía |
+| 1. `agregar` A | A | agregar A | vacía |
+| 2. `agregar` B | A → B | agregar B, agregar A | vacía |
+| 3. `eliminar` A | B | eliminar A, agregar B, agregar A | vacía |
+| 4. `deshacer` | A → B | agregar B, agregar A | eliminar A |
+| 5. `deshacer` | A | agregar A | agregar B, eliminar A |
+| 6. `rehacer` | A → B | agregar B, agregar A | eliminar A |
+| 7. `agregar` C | A → B → C | agregar C, agregar B, agregar A | **vacía** |
+| 8. `rehacer` | A → B → C | agregar C, agregar B, agregar A | vacía |
+
+### Lo que se observa
+
+- **Paso 3:** al eliminar A, se guarda `anterior: null` porque A era la primera atención.
+- **Paso 4:** deshacer sacó "eliminar A" de `pilaDeshacer` y la pasó a `pilaRehacer`. Como `anterior` era `null`, A volvió con `agregarAlInicio` y el historial quedó otra vez `A → B`, en el mismo orden.
+- **Paso 5:** el segundo deshacer sacó "agregar B", quitó B del historial y la acción pasó a `pilaRehacer`. Quedó encima de "eliminar A" porque es la última que entró.
+- **Paso 6:** rehacer tomó "agregar B", la acción que estaba en el tope de `pilaRehacer` (LIFO: lo último que se deshizo es lo primero que se rehace). B volvió a registrarse y la acción regresó a `pilaDeshacer`.
+- **Paso 7:** `agregar` C es una acción nueva, así que `pilaRehacer` se vació. La acción "eliminar A" se perdió: ya no se puede rehacer.
+- **Paso 8:** `rehacer()` devolvió `false` porque `pilaRehacer` estaba vacía, y nada cambió. El historial final es `A → B → C`: A **no** quedó eliminada, porque su eliminación se descartó en el paso 7.
+
+### Conclusión
+
+La regla del editor funciona: mientras solo se deshace y se rehace, las acciones viajan de una pila a otra; en cuanto se hace una acción nueva (paso 7), `pilaRehacer` se vacía y lo anterior ya no se puede rehacer. Que A siga en el historial al final es justamente la consecuencia de esa regla.
+
+
+## Reto 7 - Mini reto 6: verificación del historial y del último rehacer
+
+### Qué se verificó
+
+Se amplió `src/pruebas/editor.js` para comprobar, después de **cada** uno de los 8 pasos de la secuencia, tres cosas con ✅/❌:
+
+| Verificación | Qué comprueba |
+|---|---|
+| Historial exacto | Que las atenciones de Lola estén en el orden correcto (por ejemplo `A → B → C`) |
+| Tamaño y última atención | Que `obtenerTamanio()` y la propiedad `cola` de la lista coincidan con el historial; así se confirma que la lista no quedó con punteros desactualizados |
+| Pilas | Que `pilaDeshacer` y `pilaRehacer` tengan exactamente las acciones esperadas, con el tope primero |
+
+### Historial esperado después de cada paso
+
+| Paso | Historial | Tamaño | Última |
+|---|---|---|---|
+| 1. `agregar` A | A | 1 | A |
+| 2. `agregar` B | A → B | 2 | B |
+| 3. `eliminar` A | B | 1 | B |
+| 4. `deshacer` | A → B | 2 | B |
+| 5. `deshacer` | A | 1 | A |
+| 6. `rehacer` | A → B | 2 | B |
+| 7. `agregar` C | A → B → C | 3 | C |
+| 8. `rehacer` | A → B → C | 3 | C |
+
+### El último `rehacer` no hace nada
+
+En el paso 8 se guardó una "foto" del estado antes de llamar a `rehacer()` (historial, tamaño, última atención y las dos pilas) y otra después. Se comprobó que:
+
+- `rehacer()` devuelve `false`.
+- La foto de antes y la de después son idénticas: no cambió el historial, ni la lista, ni ninguna de las dos pilas.
+
+Esto pasa porque en el paso 7 la acción nueva (`agregar` C) vació `pilaRehacer`, así que `desapilar()` devuelve `null` y `rehacer()` termina sin tocar nada.
+
+### Resultado
+
+Todas las verificaciones dan ✅. El historial queda exactamente como debe después de cada paso y el último `rehacer` no modifica nada. No hubo errores que documentar.
+
+### Qué aprendí
+
+- Verificar solo el texto del historial no basta: también conviene revisar `tamanio` y `cola` de la lista, porque son los punteros que se rompen primero si una inserción o eliminación está mal hecha (por ejemplo, al quitar o devolver la última atención).
+- Comparar una "foto" del estado antes y después es una forma simple de comprobar que una operación **no hace nada**.
