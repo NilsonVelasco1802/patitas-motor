@@ -158,3 +158,150 @@ Regla del editor: una acción nueva vacía `pilaRehacer`; deshacer y rehacer no.
 | 9:00 | Rocky | Urgencia | Dificultad para respirar |
 
 Orden de atención: Toby, Luna, Kira, Rocky, Max, Simón, Nala. Espera promedio: urgencias 8,3 min y generales 58,8 min.
+
+## Reto 9, mini reto 2: diseño de las funciones recursivas del catálogo (antes de programar)
+
+**Idea general:** cada subcategoría tiene la misma forma que la categoría que la contiene (`nombre`, `servicios`, `subcategorias`). Por eso una función puede resolver **su propia categoría** y llamarse a sí misma **una vez por cada subcategoría**.
+
+Para cada función se define:
+- **Caso base:** cuándo la función responde sin llamarse más.
+- **Reducción:** cómo se acerca al caso base (el problema se hace más pequeño).
+- **Combinación:** cómo se juntan los resultados de las llamadas con lo de la categoría actual.
+
+> Los nombres de las funciones son provisionales; se ajustan cuando se programen en los siguientes mini retos.
+
+---
+
+### 1. `contarServicios(categoria)`: cuántos servicios hay en total
+
+| Parte | Diseño |
+|---|---|
+| **Caso base** | Una categoría **sin subcategorías** (`subcategorias.length === 0`). Su total es solo `categoria.servicios.length`, sin llamadas. |
+| **Reducción** | Se llama a la función con **cada subcategoría**, que es una categoría más pequeña (un nivel más abajo). Con cada llamada se baja un nivel hasta llegar a categorías sin subcategorías. |
+| **Combinación** | **Sumar:** `servicios de esta categoría + la suma de contarServicios(sub) de cada subcategoría`. |
+
+**Resultado esperado a mano:**
+
+| Categoría | Servicios propios | Total con subcategorías |
+|---|---|---|
+| Especializada | 2 | 2 |
+| Consultas | 2 | 2 + 2 = 4 |
+| Esterilización | 2 | 2 |
+| Limpieza dental | 1 | 1 |
+| Cirugías | 0 | 0 + 2 + 1 = 3 |
+| Vacunas | 2 | 2 |
+| **Patitas** | 0 | 4 + 3 + 2 = **9** |
+
+---
+
+### 2. `listarServicios(categoria, nivel)`: mostrar los servicios con su jerarquía
+
+Recibe un segundo dato, `nivel` (0 para la raíz), que sirve para dejar sangría y que se vea en qué nivel está cada cosa.
+
+| Parte | Diseño |
+|---|---|
+| **Caso base** | Una categoría **sin subcategorías** (`subcategorias.length === 0`). Solo imprime su nombre y sus servicios, y termina sin llamadas. |
+| **Reducción** | Se llama a la función con **cada subcategoría** y con `nivel + 1`. Así la categoría baja un nivel y la sangría aumenta. |
+| **Combinación** | **No hay valor que combinar:** la función solo imprime. El orden se logra imprimiendo primero el nombre de la categoría y sus servicios, y **después** recorriendo las subcategorías en el orden en que están. |
+
+**Salida esperada a mano** (la sangría crece con el nivel):
+
+```
+Patitas
+  Consultas
+    Consulta general: $60.000
+    Consulta a domicilio: $90.000
+    Especializada
+      Dermatología: $110.000
+      Cardiología: $130.000
+  Cirugías
+    Esterilización
+      Gata: $280.000
+      Perra: $350.000
+    Limpieza dental
+      Con anestesia: $150.000
+  Vacunas
+    Rabia: $45.000
+    Triple felina: $85.000
+```
+
+---
+
+### 3. `calcularProfundidad(categoria)`: cuántos niveles tiene el catálogo
+
+**Definición usada:** la profundidad cuenta las **categorías** del camino más largo desde la categoría que se recibe hasta una sin subcategorías. Una categoría sin subcategorías tiene profundidad 1.
+
+| Parte | Diseño |
+|---|---|
+| **Caso base** | Una categoría **sin subcategorías** (`subcategorias.length === 0`). Devuelve **1** (ella misma). |
+| **Reducción** | Se llama a la función con **cada subcategoría**, un nivel más abajo. |
+| **Combinación** | **Quedarse con el mayor y sumar 1:** `1 + la profundidad más grande entre las subcategorías`. Se toma el máximo (no la suma) porque interesa el camino más largo, no cuántas ramas hay. |
+
+**Resultado esperado a mano:**
+
+| Categoría | Cálculo | Profundidad |
+|---|---|---|
+| Especializada | caso base | 1 |
+| Consultas | 1 + 1 (Especializada) | 2 |
+| Esterilización y Limpieza dental | caso base | 1 |
+| Cirugías | 1 + mayor(1, 1) | 2 |
+| Vacunas | caso base | 1 |
+| **Patitas** | 1 + mayor(2, 2, 1) | **3** |
+
+---
+
+### Resumen de las tres funciones
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `contarServicios` | Sin subcategorías: `servicios.length` | Cada subcategoría | Suma |
+| `listarServicios` | Sin subcategorías: imprime y termina | Cada subcategoría con `nivel + 1` | Ninguna (solo imprime en orden) |
+| `calcularProfundidad` | Sin subcategorías: 1 | Cada subcategoría | 1 + el máximo |
+
+**Observación:** las tres siguen la misma forma: resolver lo de la categoría actual, llamarse por cada subcategoría y combinar. Lo único que cambia es qué se devuelve y cómo se combina.
+
+
+## Reto 9, mini reto 7: traza de la pila de llamadas de `contarServicios(Cirugías)`
+
+**Datos de la categoría Cirugías** (no cambian con la subcategoría Oftalmología, que está en otra rama):
+
+- `servicios`: vacío (0 servicios propios)
+- `subcategorias`: Esterilización (2 servicios, sin subcategorías) y Limpieza dental (1 servicio, sin subcategorías)
+
+**Llamada inicial:** `contarServicios(Cirugías)`
+
+### Paso a paso
+
+| Paso | Qué ocurre | Pila de llamadas (el tope va primero) | `total` de Cirugías |
+|---|---|---|---|
+| 1 | Se llama a `contarServicios(Cirugías)`. Tiene 2 subcategorías, así que **no** es caso base. Arranca con `total = 0` (sus servicios propios) | `contarServicios(Cirugías)` | 0 |
+| 2 | Primera subcategoría: se llama a `contarServicios(Esterilización)` | `contarServicios(Esterilización)` → `contarServicios(Cirugías)` | 0 (en espera) |
+| 3 | Esterilización no tiene subcategorías: **caso base**, devuelve `2` (`servicios.length`) | `contarServicios(Esterilización)` → `contarServicios(Cirugías)` | 0 (en espera) |
+| 4 | Esterilización termina y sale de la pila. Cirugías recibe el 2: `total = 0 + 2` | `contarServicios(Cirugías)` | 2 |
+| 5 | Segunda subcategoría: se llama a `contarServicios(Limpieza dental)` | `contarServicios(Limpieza dental)` → `contarServicios(Cirugías)` | 2 (en espera) |
+| 6 | Limpieza dental no tiene subcategorías: **caso base**, devuelve `1` | `contarServicios(Limpieza dental)` → `contarServicios(Cirugías)` | 2 (en espera) |
+| 7 | Limpieza dental termina y sale de la pila. Cirugías recibe el 1: `total = 2 + 1` | `contarServicios(Cirugías)` | 3 |
+| 8 | Cirugías no tiene más subcategorías: devuelve `3` y la pila queda vacía | (vacía) | 3 |
+
+### Dibujo de la pila en los momentos clave
+
+```
+Paso 1          Paso 3 (caso base)     Paso 5          Paso 6 (caso base)     Paso 8
+                ┌───────────────────┐                  ┌───────────────────┐
+                │ Esterilización    │  ← tope          │ Limpieza dental   │  ← tope
+┌───────────┐   ├───────────────────┤  ┌───────────┐   ├───────────────────┤  ┌───────┐
+│ Cirugías  │   │ Cirugías (total 0)│  │ Limpieza  │   │ Cirugías (total 2)│  │vacía  │
+└───────────┘   └───────────────────┘  │ dental    │   └───────────────────┘  └───────┘
+                                       ├───────────┤
+                                       │ Cirugías  │
+                                       └───────────┘
+ 1 marco         2 marcos, devuelve 2   2 marcos      2 marcos, devuelve 1   devuelve 3
+```
+
+### Qué se observa
+
+- **Resultado:** `contarServicios(Cirugías)` devuelve **3** (0 propios + 2 de Esterilización + 1 de Limpieza dental), igual que en la tabla calculada a mano.
+- **Profundidad máxima de la pila: 2 marcos.** Es la profundidad de Cirugías (Cirugías → su subcategoría), no el número de categorías: Esterilización y Limpieza dental **nunca están juntas en la pila**; una sale antes de que entre la otra.
+- **Cada llamada espera a la de arriba:** Cirugías se queda "en pausa" con su `total` guardado mientras se resuelve cada subcategoría, y retoma el cálculo cuando recibe el valor.
+- **Los casos base son los que empiezan a devolver valores.** Sin ellos la pila crecería sin parar. Aquí aparecen en los pasos 3 y 6.
+- **Total de llamadas:** 3 (una por categoría visitada), coherente con el costo O(n).
