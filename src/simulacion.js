@@ -141,6 +141,14 @@ while (atendidos < llegadas.length) {
   }
 }
 
+// Prueba de seguridad: llamar con la sala vacía
+const turnoExtra = recepcion.llamarSiguiente();
+if (turnoExtra === null) {
+  console.log("Aviso: la sala está vacía, no hay turnos para llamar.");
+} else {
+  console.log(`Se llamó a ${turnoExtra.mascota}`);
+}
+
 // Resultado
 console.log("Orden de atención del sábado:");
 for (let i = 0; i < atenciones.length; i++) {
