@@ -651,3 +651,22 @@ Todas las verificaciones dan ✅. El historial queda exactamente como debe despu
 
 - Verificar solo el texto del historial no basta: también conviene revisar `tamanio` y `cola` de la lista, porque son los punteros que se rompen primero si una inserción o eliminación está mal hecha (por ejemplo, al quitar o devolver la última atención).
 - Comparar una "foto" del estado antes y después es una forma simple de comprobar que una operación **no hace nada**.
+
+Historial actualizado de las mascotas atendidas
+----------------------------------------
+Toby (1 atención):
+  - Control de vacunas (General), 8:00 a 8:20, espera 0 min
+Luna (1 atención):
+  - Intoxicación (Urgencia), 8:20 a 8:40, espera 10 min
+Kira (1 atención):
+  - Herida en pata (Urgencia), 8:40 a 9:00, espera 15 min
+Rocky (1 atención):
+  - Dificultad para respirar (Urgencia), 9:00 a 9:20, espera 0 min
+Max (1 atención):
+  - Revisión de piel (General), 9:20 a 9:40, espera 75 min
+Simón (1 atención):
+  - Corte de uñas (General), 9:40 a 10:00, espera 80 min
+Nala (1 atención):
+  - Desparasitación (General), 10:00 a 10:20, espera 80 min
+
+Acciones en pilaDeshacer: 7
