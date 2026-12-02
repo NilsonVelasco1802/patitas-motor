@@ -305,3 +305,86 @@ Paso 1          Paso 3 (caso base)     Paso 5          Paso 6 (caso base)     Pa
 - **Cada llamada espera a la de arriba:** Cirugías se queda "en pausa" con su `total` guardado mientras se resuelve cada subcategoría, y retoma el cálculo cuando recibe el valor.
 - **Los casos base son los que empiezan a devolver valores.** Sin ellos la pila crecería sin parar. Aquí aparecen en los pasos 3 y 6.
 - **Total de llamadas:** 3 (una por categoría visitada), coherente con el costo O(n).
+
+
+
+## Reto 10, mini reto 6: el error más común, aplicar el descuento en cada llamada recursiva
+
+### El error
+
+Al escribir `precioPaquete`, lo más tentador es meter el 10 % dentro de la función recursiva, en el `return`:
+
+```javascript
+// ❌ INCORRECTO: el descuento se aplica en cada llamada
+function sumarServiciosMal(categoria) {
+  let total = 0;
+
+  for (const servicio of categoria.servicios) {
+    total = total + servicio.precio;
+  }
+
+  for (const subcategoria of categoria.subcategorias) {
+    total = total + sumarServiciosMal(subcategoria);
+  }
+
+  return total * 0.9;
+}
+```
+
+La versión correcta separa la suma recursiva del descuento:
+
+```javascript
+// ✅ CORRECTO: la recursión solo suma, el descuento va una sola vez afuera
+function sumarServicios(categoria) { /* igual, pero termina en: return total; */ }
+
+function precioPaquete(categoria) {
+  return sumarServicios(categoria) * 0.9;
+}
+```
+
+### Qué resultado daría el error (paquete completo de Patitas)
+
+Cada llamada devuelve su total ya rebajado, y la categoría padre lo suma y lo vuelve a rebajar.
+
+| Llamada | Suma antes del descuento | Devuelve (× 0,9) |
+|---|---|---|
+| Oftalmología | 120.000 | 108.000 |
+| Especializada | 110.000 + 130.000 + 108.000 = 348.000 | 313.200 |
+| Consultas | 60.000 + 90.000 + 313.200 = 463.200 | 416.880 |
+| Esterilización | 280.000 + 350.000 = 630.000 | 567.000 |
+| Limpieza dental | 150.000 | 135.000 |
+| Cirugías | 567.000 + 135.000 = 702.000 | 631.800 |
+| Vacunas | 45.000 + 85.000 = 130.000 | 117.000 |
+| **Patitas** | 416.880 + 631.800 + 117.000 = 1.165.680 | **1.049.112** |
+
+### Comparación
+
+| | Total |
+|---|---|
+| Suma sin descuento | 1.420.000 |
+| Resultado **correcto** (10 % una vez) | **1.278.000** |
+| Resultado con el **error** | **1.049.112** |
+| Diferencia | 228.888 de menos |
+
+- Descuento que debía recibir el cliente: 142.000 (10 %).
+- Descuento que realmente se le haría: 370.888, es decir, **cerca de 26 %**.
+
+### Por qué es incorrecto
+
+1. **El descuento se multiplica por cada nivel.** Un servicio se rebaja una vez por cada categoría que lo contiene en su ruta (0,9 por categoría).
+
+| Servicio | Categorías en su ruta | Factor aplicado | Descuento real |
+|---|---|---|---|
+| Rabia | Patitas, Vacunas (2) | 0,9² = 0,81 | 19 % |
+| Gata | Patitas, Cirugías, Esterilización (3) | 0,9³ = 0,729 | 27,1 % |
+| Examen de ojos | Patitas, Consultas, Especializada, Oftalmología (4) | 0,9⁴ = 0,6561 | 34,4 % |
+
+2. **El precio dependería de dónde está el servicio**, no de lo que la clínica ofreció. Dos servicios con el mismo precio recibirían descuentos distintos según su profundidad en el catálogo, y la clínica perdería dinero en las ramas más profundas.
+3. **El resultado cambiaría al reorganizar el catálogo.** Si se agrega o se quita un nivel, el total cambia aunque los servicios y sus precios sean los mismos.
+4. **El descuento es una regla del paquete, no de cada categoría.** Se aplica una vez, al total final, y por eso no puede vivir dentro de la recursión.
+
+Control rápido: `precioPaquete(catalogo)` debe dar `1278000`. Si da `1049112`, el descuento quedó dentro de la recursión.
+
+### Regla para recordar
+
+> Si una operación se aplica **una vez al resultado final**, no puede estar dentro de la función recursiva, porque la recursión la repetiría en cada llamada. La recursión solo combina; lo que va una sola vez se hace afuera.

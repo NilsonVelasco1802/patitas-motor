@@ -7,20 +7,28 @@ const catalogo = {
   servicios: [],
   subcategorias: [
     {
-      nombre: "Especializada",
+      nombre: "Consultas",
       servicios: [
-        { nombre: "Dermatología", precio: 110000 },
-        { nombre: "Cardiología", precio: 130000 },
+        { nombre: "Consulta general", precio: 60000 },
+        { nombre: "Consulta a domicilio", precio: 90000 },
       ],
       subcategorias: [
         {
-          nombre: "Oftalmología",
-          servicios: [{ nombre: "Examen de ojos", precio: 120000 }],
-          subcategorias: [],
+          nombre: "Especializada",
+          servicios: [
+            { nombre: "Dermatología", precio: 110000 },
+            { nombre: "Cardiología", precio: 130000 },
+          ],
+          subcategorias: [
+            {
+              nombre: "Oftalmología",
+              servicios: [{ nombre: "Examen de ojos", precio: 120000 }],
+              subcategorias: [],
+            },
+          ],
         },
       ],
     },
-    ,
     {
       nombre: "Cirugías",
       servicios: [],
@@ -50,7 +58,6 @@ const catalogo = {
     },
   ],
 };
-
 // Cuenta los servicios de una categoría y de todas sus subcategorías.
 function contarServicios(categoria) {
   // Caso base: sin subcategorías solo cuentan sus propios servicios
@@ -107,4 +114,78 @@ function profundidad(categoria) {
   return 1 + mayor;
 }
 
-module.exports = { catalogo, contarServicios, listarCatalogo, profundidad };
+function buscarServicio(categoria, nombre) {
+  for (const servicio of categoria.servicios) {
+    if (servicio.nombre === nombre) {
+      return servicio;
+    }
+  }
+
+  for (const subcategoria of categoria.subcategorias) {
+    const encontrado = buscarServicio(subcategoria, nombre);
+    if (encontrado !== null) {
+      return encontrado;
+    }
+  }
+
+  return null;
+}
+
+function rutaDeServicio(categoria, nombre) {
+  for (const servicio of categoria.servicios) {
+    if (servicio.nombre === nombre) {
+      return [categoria.nombre, servicio.nombre];
+    }
+  }
+
+  for (const subcategoria of categoria.subcategorias) {
+    const ruta = rutaDeServicio(subcategoria, nombre);
+    if (ruta !== null) {
+      return [categoria.nombre, ...ruta];
+    }
+  }
+
+  return null;
+}
+
+
+function sumarServicios(categoria) {
+  let total = 0;
+
+  for (const servicio of categoria.servicios) {
+    total = total + servicio.precio;
+  }
+
+  for (const subcategoria of categoria.subcategorias) {
+    total = total + sumarServicios(subcategoria);
+  }
+
+  return total;
+}
+
+function precioPaquete(categoria) {
+  const total = sumarServicios(categoria);
+  return total * 0.9;
+}
+
+
+function serviciosEnRango(categoria, min, max) {
+  const resultado = [];
+
+  for (const servicio of categoria.servicios) {
+    if (servicio.precio >= min && servicio.precio <= max) {
+      resultado.push(servicio);
+    }
+  }
+
+  for (const subcategoria of categoria.subcategorias) {
+    const deSubcategoria = serviciosEnRango(subcategoria, min, max);
+    for (const servicio of deSubcategoria) {
+      resultado.push(servicio);
+    }
+  }
+
+  return resultado;
+}
+
+module.exports = { catalogo, contarServicios, listarCatalogo, profundidad, buscarServicio, rutaDeServicio, sumarServicios, precioPaquete, serviciosEnRango };
