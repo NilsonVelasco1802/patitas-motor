@@ -388,3 +388,125 @@ Control rápido: `precioPaquete(catalogo)` debe dar `1278000`. Si da `1049112`, 
 ### Regla para recordar
 
 > Si una operación se aplica **una vez al resultado final**, no puede estar dentro de la función recursiva, porque la recursión la repetiría en cada llamada. La recursión solo combina; lo que va una sola vez se hace afuera.
+
+## Reto 11 · Mini reto 3: versiones recursivas vs. iterativas
+
+### Objetivo
+
+Comprobar que cada método recursivo de `ListaEnlazada` da el mismo resultado que su equivalente iterativo, usando los historiales de Lola, Toby y Mía (8 atenciones en total).
+
+### Qué se comparó
+
+| Recursiva | Equivalente iterativa | Criterio de igualdad |
+|---|---|---|
+| `tamanioRecursivo()` | `obtenerTamanio()` | Mismo número |
+| `costoTotalRecursivo()` | `recorrer` sumando `costo` | Mismo número (y igual al costo esperado del Reto 4) |
+| `buscarRecursivo(condicion)` | `buscar(condicion)` | El mismo objeto (`===`) o ambos `null` |
+| `imprimirAlReves()` | `aArreglo().reverse()` | Mismas líneas y mismo orden |
+
+### Cómo se hizo
+
+- Archivo: `src/pruebas/recursivas.js`, que se ejecuta con `node src/pruebas/recursivas.js`.
+- Se cargaron las 8 atenciones en un `RegistroClinico` y se recorrió cada mascota con `registro.historiales.keys()`.
+- Por cada mascota se hicieron 5 verificaciones ✅/❌: tamaño, costo, búsqueda que existe ("Vacunación anual"), búsqueda que no existe ("Cirugía") e imprimir al revés.
+- Costos esperados a mano: Lola $275.000, Toby $265.000, Mía $280.000.
+- `buscarRecursivo` y `buscar` se comparan con `===` porque ambos devuelven el **mismo objeto** guardado en el nodo (comparación por referencia, como en el Reto 7).
+- Para comprobar `imprimirAlReves()` se capturaron las líneas que imprime y se compararon con `aArreglo().reverse()`. `aArreglo()` devuelve un arreglo nuevo, así que `reverse()` no altera la lista.
+
+### Resultado
+
+Las **15 verificaciones dieron ✅** (5 por mascota):
+
+| Mascota | Tamaño | Costo total | Buscar "Vacunación anual" | Buscar "Cirugía" | Imprimir al revés |
+|---|---|---|---|---|---|
+| Lola | 3 = 3 ✅ | 275.000 ✅ | mismo objeto ✅ | `null` en ambas ✅ | ✅ |
+| Toby | 3 = 3 ✅ | 265.000 ✅ | mismo objeto ✅ | `null` en ambas ✅ | ✅ |
+| Mía | 2 = 2 ✅ | 280.000 ✅ | `null` en ambas ✅ | `null` en ambas ✅ | ✅ |
+
+- Para Mía, "Vacunación anual" da `null` en las dos versiones: ambas dicen "no existe", así que también coinciden.
+
+### Observación: salida extra al ejecutar
+
+Antes de las verificaciones aparecieron los tres objetos de Lola y la línea `Costo total del historial: $275000`. **No vienen de la prueba**: son restos de ejercicios anteriores que se ejecutan al hacer `require` (probablemente en `RegistroClinico.js` o `ListaEnlazada.js`). No afectan los resultados; limpiarlos es opcional porque el enunciado no lo pide.
+
+### Conclusión
+
+Las versiones recursivas son **correctas**: dan el mismo resultado que las iterativas en todos los casos (lista con varios nodos, búsqueda que encuentra, búsqueda que no encuentra). La diferencia no está en el resultado sino en el costo:
+
+| | Iterativa | Recursiva |
+|---|---|---|
+| Tiempo | O(n) | O(n) |
+| Pila de llamadas | Una variable `actual`, no crece | Un marco por nodo: O(n) |
+
+Se gana una idea más cercana a la definición ("un nodo seguido de una lista más pequeña") y se pierde memoria de pila.
+
+
+## Reto 11 · Mini reto 5: complejidad de cada operación (iterativa vs. recursiva)
+
+### Cómo leer la tabla
+
+- **Tiempo:** cuántos pasos hace la operación según el número de nodos n.
+- **Memoria:** memoria **extra** que necesita mientras corre, sin contar la lista (que ya existe). En la versión recursiva es el tamaño de la **pila de llamadas** (un marco por llamada abierta). En la iterativa suele ser una variable (`actual`, un contador).
+- En el peor caso, `buscar` recorre toda la lista (la atención está al final o no existe).
+
+### Tabla principal
+
+| Operación | Iterativa: tiempo | Iterativa: memoria | Recursiva: tiempo | Recursiva: memoria |
+|---|---|---|---|---|
+| Tamaño | O(1) con `obtenerTamanio()` (lee `tamanio`); O(n) si se cuenta con `recorrer` | O(1) | O(n) con `tamanioRecursivo()` | **O(n)** (n + 1 marcos) |
+| Costo total | O(n) (`recorrer` sumando `costo`) | O(1) (una variable `total`) | O(n) con `costoTotalRecursivo()` | **O(n)** |
+| Buscar | O(n) en el peor caso (`buscar`) | O(1) | O(n) en el peor caso (`buscarRecursivo`) | **O(n)** en el peor caso |
+| Imprimir al revés | O(n) (con `aArreglo()` y recorrido inverso, o con una `Pila`) | **O(n)** (arreglo o `Pila` explícita) | O(n) con `imprimirAlReves()` | **O(n)** (pila de llamadas) |
+
+### Qué muestra la tabla
+
+1. **El tiempo es igual en las dos versiones.** Ambas visitan cada nodo una sola vez. La recursión no hace la operación más rápida ni más lenta de forma importante.
+2. **La diferencia está en la memoria.** En tamaño, costo total y buscar, la versión iterativa gasta O(1) y la recursiva O(n), porque cada nodo deja un marco abierto en la pila de llamadas.
+3. **Imprimir al revés es el caso distinto.** La iterativa también necesita O(n) de memoria, porque la lista solo se recorre hacia adelante y hay que guardar los datos en un arreglo o una `Pila` para invertirlos. La recursiva usa la pila de llamadas para eso. Aquí no se pierde nada frente a la iterativa, y el código queda más corto.
+4. **El O(n) de la pila no es igual al O(n) de un arreglo.** La pila de llamadas tiene un límite pequeño (en Node, unos pocos miles de marcos). Un arreglo o una `Pila` de nodos viven en el heap, que es mucho más grande. Con 100.000 atenciones (mini reto 4), `tamanioRecursivo()` se desbordó y el recorrido iterativo no.
+
+### Resumen: qué se gana y qué se pierde
+
+| | Se gana | Se pierde |
+|---|---|---|
+| **Recursiva** | Código corto y cercano a la definición ("un nodo seguido de una lista más pequeña"); invertir el orden sin estructuras auxiliares | Memoria de pila O(n); riesgo de `RangeError` con listas largas |
+| **Iterativa** | Memoria O(1) en recorridos simples; sin límite práctico de longitud | Para invertir el orden hay que agregar un arreglo o una `Pila` |
+
+### Conclusión
+
+Con historiales cortos (decenas de atenciones) la recursión es segura y clara. Con listas largas o de tamaño desconocido conviene la versión iterativa. La excepción es el orden inverso, donde ambas necesitan memoria O(n), pero la pila de llamadas tiene un límite mucho menor que el del heap.
+
+## Reto 11 · Mini reto 6: versión oficial de cada operación en el motor
+
+### Criterios de decisión
+
+1. **Seguridad:** que no falle con listas largas (mini reto 4: `tamanioRecursivo()` se desbordó con 100.000 nodos).
+2. **Memoria:** preferir la que gasta menos (mini reto 5).
+3. **Claridad:** si el costo es igual, preferir el código más corto y fácil de leer.
+
+### Decisión
+
+| Operación | Versión oficial | Se queda solo como comparación |
+|---|---|---|
+| Tamaño | **`obtenerTamanio()`** (iterativa, O(1) de tiempo y memoria) | `tamanioRecursivo()` |
+| Costo total | **Iterativa**: `recorrer` sumando `costo` (O(n) tiempo, O(1) memoria) | `costoTotalRecursivo()` |
+| Buscar | **`buscar(condicion)`** (iterativa, O(n) tiempo, O(1) memoria) | `buscarRecursivo(condicion)` |
+| Imprimir al revés | **`imprimirAlReves()`** (recursiva, O(n) tiempo y O(n) pila) | Versión con `aArreglo().reverse()` |
+
+### Justificación
+
+**Tamaño: `obtenerTamanio()`.** La lista ya lleva un contador `tamanio`, así que responde al instante, sin recorrer nada. Ni la iterativa por recorrido ni la recursiva pueden competir con O(1). Además, `tamanioRecursivo()` es la que falló con 100.000 nodos.
+
+**Costo total: iterativa.** El tiempo es igual (O(n)), pero la iterativa usa una sola variable y no tiene límite de longitud. La recursiva gasta O(n) de pila y puede desbordarse. No hay ninguna ventaja que compense ese riesgo.
+
+**Buscar: iterativa.** Mismo razonamiento: igual tiempo, memoria O(1) frente a O(n), y sin riesgo de `RangeError`. Además, `buscar` es la que ya usan el reporte y la simulación, así que no hay que cambiar nada.
+
+**Imprimir al revés: recursiva.** Es la única operación donde la versión iterativa tampoco es gratis: como la lista solo se recorre hacia adelante, hay que guardar los datos en un arreglo o una `Pila` y eso también cuesta O(n) de memoria. La recursiva resuelve lo mismo con menos código y sin estructuras auxiliares.
+
+**Límite conocido de esta decisión:** la pila de llamadas aguanta unos pocos miles de marcos (en mi equipo, aproximadamente ___ nodos; completa con el número que mediste en el mini reto 4). Un historial de una mascota tiene decenas de atenciones, muy lejos de ese límite, así que en este caso es seguro. Si algún día un historial llegara a miles de atenciones, `imprimirAlReves()` debería cambiarse a la versión con arreglo.
+
+### Regla general que me llevo
+
+- Si la operación se puede hacer con **un solo recorrido y una variable**, la iterativa es la oficial: misma velocidad, menos memoria, sin riesgo.
+- Si la operación necesita **volver por donde ya pasó** (como el orden inverso), la recursiva es razonable cuando la lista es corta y se conoce su límite.
+- Las versiones recursivas que no quedan como oficiales **no se borran**: se conservan en la clase y en `src/pruebas/recursivas.js` como comparación, ya que las pruebas del mini reto 3 demuestran que dan el mismo resultado.
