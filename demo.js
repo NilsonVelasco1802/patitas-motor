@@ -1,8 +1,13 @@
 // demo.js - Demostración del motor Patitas v1.0
 // Se ejecuta con: node demo.js
 
+<<<<<<< HEAD
 const Recepcion = require("./src/dominio/Recepcion");
 const Editor = require("./src/dominio/Editor");
+=======
+const Recepcion = require("./src/Recepcion");
+const Editor = require("./src/Editor");
+>>>>>>> 8c3ab0dfbe993bbbda309d49705af326206060d8
 const {
   catalogo,
   contarServicios,
@@ -11,7 +16,11 @@ const {
   buscarServicio,
   rutaDeServicio,
   precioPaquete,
+<<<<<<< HEAD
 } = require("./src/dominio/catalogo");
+=======
+} = require("./src/catalogo");
+>>>>>>> 8c3ab0dfbe993bbbda309d49705af326206060d8
 
 // ---------- Auxiliares ----------
 function titulo(numero, texto) {
