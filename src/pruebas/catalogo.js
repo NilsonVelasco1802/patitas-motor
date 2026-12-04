@@ -1,4 +1,4 @@
-const { catalogo, buscarServicio, rutaDeServicio, precioPaquete, serviciosEnRango } = require("../catalogo");
+const { catalogo, buscarServicio, rutaDeServicio, precioPaquete, serviciosEnRango } = require("../dominio/catalogo");
 
 function verificar(descripcion, obtenido, esperado) {
   const ok = JSON.stringify(obtenido) === JSON.stringify(esperado);

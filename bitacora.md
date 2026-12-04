@@ -510,3 +510,58 @@ Con historiales cortos (decenas de atenciones) la recursión es segura y clara. 
 - Si la operación se puede hacer con **un solo recorrido y una variable**, la iterativa es la oficial: misma velocidad, menos memoria, sin riesgo.
 - Si la operación necesita **volver por donde ya pasó** (como el orden inverso), la recursiva es razonable cuando la lista es corta y se conoce su límite.
 - Las versiones recursivas que no quedan como oficiales **no se borran**: se conservan en la clase y en `src/pruebas/recursivas.js` como comparación, ya que las pruebas del mini reto 3 demuestran que dan el mismo resultado.
+
+
+# Cierre de la bitácora: resumen de lo construido y estructura elegida para cada problema
+
+## 1. Qué construí en cada reto
+
+| Reto | Qué construí | Estructura o idea principal |
+|---|---|---|
+| 1 | `Nodo` y tres nodos enlazados a mano con las atenciones de Lola; recorridos con `while`; Git y GitHub | Nodo |
+| 2 | `ListaEnlazada` con `agregarAlFinal`, `agregarAlInicio`, `recorrer`, `aArreglo`, `estaVacia` y `obtenerTamanio`; pruebas de seis casos | Lista enlazada con `cabeza`, `cola` y `tamanio` |
+| 3 | `buscar`, `insertarDespuesDe` y `eliminar`, con los casos borde (cabeza, medio, cola, un solo nodo, lista vacía) | Lista enlazada (puntero `anterior`) |
+| 4 | `RegistroClinico` (una lista por mascota), `reporte.js`, búsqueda de la última vacunación, comparación con el arreglo y primer `README.md` | `Map` + listas enlazadas |
+| 5 | `Cola` con `frente` y `final`, pruebas y medición con 100.000 turnos frente a un arreglo | Cola (FIFO) |
+| 6 | `Recepcion` con dos colas, cálculo manual de la mañana del sábado y `simulacion.js` con reloj en minutos, reporte y promedios | Dos colas con prioridad |
+| 7 | `Pila` y `Editor` con deshacer y rehacer, y la secuencia de prueba paso a paso | Pila (LIFO), dos pilas |
+| 8 | Integración de `Recepcion`, `Editor`, `RegistroClinico` y listas en la simulación; error de Kira corregido con deshacer; validación de sala vacía; tabla de estructuras y README v0.2 | Todas las anteriores juntas |
+| 9 | `catalogo.js` con `contarServicios`, `listarCatalogo` y `profundidad`; diseño con caso base, reducción y combinación; traza de la pila de llamadas | Recursión sobre una estructura anidada |
+| 10 | `buscarServicio`, `rutaDeServicio`, `sumarServicios`, `precioPaquete` y `serviciosEnRango`; pruebas; error del descuento documentado | Recursión que se detiene y recursión que recorre todo |
+| 11 | Versiones recursivas de la lista (`tamanioRecursivo`, `costoTotalRecursivo`, `buscarRecursivo` e `imprimirAlReves`), comparación con las iterativas y decisión de la versión oficial | La lista como estructura recursiva |
+| 12 | `demo.js`, carpetas `estructuras/` y `dominio/`, `src/pruebas/todo.js`, README como documentación y tabla final de complejidades | Integración y documentación de la v1.0 |
+
+### Reto 12 mini reto por mini reto
+
+1. **`demo.js`:** una demostración con cinco secciones numeradas (catálogo, simulación de la mañana, deshacer y rehacer, historiales finales, búsqueda con ruta y precio de paquete), que se ejecuta con `node demo.js`.
+2. **Carpetas:** moví `Nodo`, `ListaEnlazada`, `Cola` y `Pila` a `src/estructuras/`, y `RegistroClinico`, `Recepcion`, `Editor` y `catalogo` a `src/dominio/`, y corregí los `require`. Las estructuras no saben nada de la clínica; el dominio las usa.
+3. **`todo.js`:** pruebas finales con un caso normal y al menos un caso borde por estructura, con salida `OK` o `FALLA`. Todas dieron `OK`.
+4. **README:** lo convertí en la documentación del producto: descripción, estructuras y su uso, cómo ejecutar la demostración y las pruebas.
+5. **Tabla de complejidades:** una fila por operación de cada estructura, con su complejidad y el motivo.
+6. **Este cierre.**
+
+## 2. Qué estructura elegí para cada problema y por qué
+
+| Problema de la clínica | Estructura elegida | Por qué |
+|---|---|---|
+| Guardar las atenciones de una mascota en orden | `ListaEnlazada` | El historial crece al final y casi siempre se recorre completo. Con `cola`, agregar al final es O(1) |
+| Tener un historial por mascota sin mezclarlos | `Map` con una lista por mascota | El nombre de la mascota lleva directo a su propia lista (O(1) en la práctica) |
+| Atender por orden de llegada | `Cola` | Quien llega primero sale primero. Con `frente` y `final`, encolar y desencolar son O(1); con un arreglo, `shift()` es O(n) |
+| Urgencias antes que consultas generales | Dos `Cola` (`Recepcion`) | Cada cola ya respeta el orden de llegada de su tipo, así que no hay que ordenar nada: la prioridad sale de mirar primero `urgencias` |
+| Corregir lo último que se hizo | `Pila` | Lo último que se hizo es lo primero que hay que deshacer (LIFO) |
+| Deshacer y rehacer | Dos `Pila` (`Editor`) | La acción viaja de `pilaDeshacer` a `pilaRehacer` sin modificarse, y una acción nueva vacía `pilaRehacer` |
+| Un catálogo con categorías dentro de categorías | Recursión sobre el objeto anidado | Cada subcategoría tiene la misma forma que su categoría, así que una función que se llama a sí misma sirve para cualquier cantidad de niveles |
+| Encontrar un servicio y saber dónde está | `buscarServicio` y `rutaDeServicio` recursivas | Se detienen al encontrar (el `return` sube por la pila) y la ruta se arma de adentro hacia afuera |
+| Calcular un paquete con descuento | `sumarServicios` recursiva + descuento afuera | El 10 % se aplica una sola vez al total; dentro de la recursión se aplicaría una vez por cada nivel |
+| Mostrar el historial del más reciente al más antiguo | `imprimirAlReves` recursiva | La pila de llamadas hace de pila LIFO; una versión iterativa también necesitaría memoria O(n) |
+| Tamaño, costo total y búsqueda en un historial | Versiones iterativas | Mismo tiempo, pero memoria O(1); las recursivas gastan pila y se desbordan con listas muy largas |
+
+## 3. Qué aprendí
+
+- **Elegir la estructura según lo que se necesita:** cola cuando importa quién llegó primero, pila cuando importa lo último que pasó, lista cuando importa la secuencia completa.
+- **El orden al cambiar referencias importa:** en las listas, colas y pilas un enlace mal movido pierde nodos.
+- **Los casos borde se prueban aparte:** estructura vacía, un solo elemento, cabeza y cola.
+- **La recursión se diseña antes de programar:** caso base, reducción y combinación.
+- **Tiempo y memoria no son lo mismo:** dos versiones pueden tener el mismo O(n) de tiempo y gastar memoria distinta. Un desbordamiento de la pila es un problema de recurso, no de lógica.
+- **Separar lo que se hace una vez de lo recursivo** evita errores como aplicar el descuento en cada llamada.
+- **Organizar el código en carpetas** (`estructuras/` y `dominio/`) y probarlo todo con un solo comando facilita que otra persona continúe el proyecto.

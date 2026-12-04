@@ -1,4 +1,4 @@
-const Editor = require("../Editor");
+const Editor = require("../dominio/Editor")
 
 function verificar(descripcion, condicion) {
   console.log(condicion ? "✅" : "❌", descripcion);

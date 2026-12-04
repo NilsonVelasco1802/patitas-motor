@@ -1,4 +1,4 @@
-const RegistroClinico = require("../RegistroClinico");
+const RegistroClinico = require("../dominio/RegistroClinico");
 
 function verificar(descripcion, condicion) {
   console.log(`${condicion ? "✅" : "❌"} ${descripcion}`);

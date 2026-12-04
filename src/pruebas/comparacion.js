@@ -1,4 +1,4 @@
-const Cola = require("../Cola");
+const Cola = require("../estructuras/Cola");
 
 const TOTAL = 100000;
 

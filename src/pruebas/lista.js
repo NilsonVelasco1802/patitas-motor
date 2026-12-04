@@ -1,4 +1,4 @@
-const ListaEnlazada = require("../ListaEnlazada");
+const ListaEnlazada = require("../estructuras/ListaEnlazada")
 
 function verificar(descripcion, condicion) {
   console.log((condicion ? "✅ " : "❌ ") + descripcion);

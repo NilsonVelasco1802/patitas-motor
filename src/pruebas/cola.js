@@ -1,4 +1,4 @@
-const Cola = require("../Cola");
+const Cola = require("../estructuras/Cola")
 
 function verificar(descripcion, condicion) {
   console.log(condicion ? `✅ ${descripcion}` : `❌ ${descripcion}`);

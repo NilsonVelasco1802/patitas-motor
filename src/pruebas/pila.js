@@ -1,4 +1,4 @@
-const ListaEnlazada = require("../ListaEnlazada");
+const ListaEnlazada = require("../estructuras/ListaEnlazada")
 
 // ---- Lista de 100.000 atenciones generadas ----
 const lista = new ListaEnlazada();
